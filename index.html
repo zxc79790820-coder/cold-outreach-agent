@@ -10,7 +10,7 @@
       font-family: -apple-system, "Noto Sans TC", sans-serif;
       background: #f5f5f5;
       display: flex;
-      justify-content: center;
+      justify-content: center
       align-items: center;
       min-height: 100vh;
       padding: 20px;
@@ -94,8 +94,7 @@
       try {
         await fetch(WEBHOOK_URL, {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ industry }),
+          body: new URLSearchParams({ industry }),
           mode: "no-cors"
         });
         status.className = "status success";
