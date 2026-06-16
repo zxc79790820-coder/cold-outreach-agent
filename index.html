@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>西北影像 陌生開發 Agent</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, "Noto Sans TC", sans-serif;
+      background: #f5f5f5;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 20px;
+    }
+    .card {
+      background: white;
+      border-radius: 12px;
+      padding: 40px;
+      width: 100%;
+      max-width: 480px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+    }
+    h1 { font-size: 20px; color: #1a1a1a; margin-bottom: 6px; }
+    p.sub { font-size: 13px; color: #888; margin-bottom: 28px; }
+    label { font-size: 14px; font-weight: 600; color: #333; display: block; margin-bottom: 8px; }
+    input {
+      width: 100%;
+      padding: 12px 16px;
+      border: 1.5px solid #ddd;
+      border-radius: 8px;
+      font-size: 15px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    input:focus { border-color: #6c5ce7; }
+    button {
+      width: 100%;
+      margin-top: 16px;
+      padding: 14px;
+      background: #6c5ce7;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    button:hover { background: #5a4bd1; }
+    button:disabled { background: #bbb; cursor: not-allowed; }
+    .status {
+      margin-top: 20px;
+      padding: 14px;
+      border-radius: 8px;
+      font-size: 14px;
+      display: none;
+    }
+    .status.loading { background: #fff8e1; color: #f57c00; display: block; }
+    .status.success { background: #e8f5e9; color: #2e7d32; display: block; }
+    .status.error   { background: #ffebee; color: #c62828; display: block; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>🎯 陌生開發 Agent</h1>
+    <p class="sub">輸入目標產業，自動情搜＋產出開發信，存入 Google Sheets</p>
+    <label for="industry">目標產業</label>
+    <input type="text" id="industry" placeholder="例：美妝、連鎖餐飲、精品服飾" />
+    <button id="btn" onclick="runAgent()">開始執行</button>
+    <div class="status" id="status"></div>
+  </div>
+
+  <script>
+    const WEBHOOK_URL = "https://hook.us2.make.com/b2hbb1t9wpeivyozjw23k4owgp64iwpo";
+
+    async function runAgent() {
+      const industry = document.getElementById("industry").value.trim();
+      const btn = document.getElementById("btn");
+      const status = document.getElementById("status");
+
+      if (!industry) {
+        status.className = "status error";
+        status.textContent = "請輸入目標產業名稱";
+        return;
+      }
+
+      btn.disabled = true;
+      status.className = "status loading";
+      status.textContent = "⏳ Agent 執行中，約需 30 秒，請稍候…";
+
+      try {
+        await fetch(WEBHOOK_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ industry }),
+          mode: "no-cors"
+        });
+        status.className = "status success";
+        status.textContent = "✅ 已送出！請至 Google Sheets 查看結果（約 30 秒後出現）";
+      } catch (e) {
+        status.className = "status error";
+        status.textContent = "❌ 送出失敗，請確認網路連線";
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    document.getElementById("industry").addEventListener("keydown", e => {
+      if (e.key === "Enter") runAgent();
+    });
+  </script>
+</body>
+</html>
